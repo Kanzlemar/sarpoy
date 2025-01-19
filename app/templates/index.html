@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarpoy: Crypto Riddler</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mustache.js/4.1.0/mustache.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.7.4/web3.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .chat-bubble {
+            position: relative;
+            background: #ffffff;
+            border-radius: 0.5rem;
+        }
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border: 8px solid transparent;
+            border-right-color: #ffffff;
+            border-left: 0;
+            margin-top: -8px;
+            margin-left: -8px;
+        }
+        /* Add these styles for sticky footer */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+        main {
+            flex: 1 0 auto;
+        }
+        footer {
+            flex-shrink: 0;
+        }
+        
+        /* Add styles for sticky header with backdrop blur */
+        nav {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+        }
+        
+        nav.!opacity-0 {
+            opacity: 0 !important;
+            transform: translateY(-100%) !important;
+        }
+        
+        nav.!pointer-events-none {
+            pointer-events: none !important;
+        }
+        
+        /* Optional: Add a subtle animation for mobile menu */
+        #navContent {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Optional: Add shadow on scroll */
+        .nav-scrolled {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50 transition-all duration-200">
+        <div class="container mx-auto px-6 py-4 max-w-4xl">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+                <!-- Logo and Mobile Menu Button -->
+                <div class="flex items-center justify-between">
+                    <div class="text-xl font-bold">Sarpoy: Crypto Riddler</div>
+                    <button id="mobileMenuBtn" class="md:hidden">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-16 6h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation Links and Buttons -->
+                <div id="navContent" class="hidden md:flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-8">
+                    <!-- Nav Links -->
+                    <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-6">
+                        <a href="#" class="hover:text-purple-200 transition-colors">How It Works</a>
+                        <a href="#" id="showLeaderboard" class="hover:text-purple-200 transition-colors">Leaderboard</a>
+                        <a href="#" class="hover:text-purple-200 transition-colors">FAQ</a>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
+                        <button id="connectWallet" class="bg-white text-purple-600 px-4 py-2 rounded-lg font-medium hover:bg-purple-100 transition-colors">
+                            Connect Wallet
+                        </button>
+                        <button id="createBot" class="bg-purple-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-600 transition-colors">
+                            Create Bot
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="gradient-bg text-white pb-12 pt-8 md:pt-16">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                <!-- Left Content -->
+                <div class="flex-1 space-y-6 text-center md:text-left">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                        Solve AI Riddles.<br>
+                        Win Crypto Rewards.
+                    </h1>
+                    <p class="text-lg md:text-xl text-purple-100">
+                        Challenge your wit against AI-powered riddle bots. Each solved puzzle unlocks ETH rewards from the growing prize pool.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <button id="exploreRiddles" class="bg-white text-purple-600 px-8 py-3 rounded-lg font-medium hover:bg-purple-100 transition-colors text-lg">
+                            Explore Riddles
+                        </button>
+                        <button id="learnMore" class="border-2 border-white text-white px-8 py-3 rounded-lg font-medium hover:bg-white/10 transition-colors text-lg">
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Stats -->
+                <div class="w-full md:w-auto grid grid-cols-2 gap-4 md:gap-6">
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
+                        <div class="text-3xl md:text-4xl font-bold mb-2">$24.5K</div>
+                        <div class="text-purple-100">Total Rewards</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
+                        <div class="text-3xl md:text-4xl font-bold mb-2">1.2K</div>
+                        <div class="text-purple-100">Active Players</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
+                        <div class="text-3xl md:text-4xl font-bold mb-2">156</div>
+                        <div class="text-purple-100">Active Bots</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
+                        <div class="text-3xl md:text-4xl font-bold mb-2">89%</div>
+                        <div class="text-purple-100">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content - Wrap in main tag -->
+    <main>
+        <div class="container mx-auto px-6 py-8 max-w-4xl">
+            <!-- Bot Search Section -->
+            <div class="mb-8">
+                <div class="flex flex-col space-y-4">
+                    <div class="flex space-x-4">
+                        <input type="text" id="searchBots" placeholder="Search bots by name or description..." 
+                               class="flex-1 p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                        <select id="sortBots" class="p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                            <option value="newest">Newest</option>
+                            <option value="pot-size">Highest Pot</option>
+                            <option value="popularity">Most Popular</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="showSolved" class="form-checkbox h-5 w-5 text-purple-500">
+                            <span class="ml-2 text-gray-700">Show solved challenges</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bot Grid -->
+            <div id="botGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+            <!-- Chat Modal -->
+            <div id="chatModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-start md:items-center justify-center p-0 md:p-4 overflow-y-auto md:overflow-hidden">
+                <div class="bg-white w-full md:w-auto md:max-w-6xl min-h-screen md:min-h-0 md:h-[90vh] flex flex-col md:flex-row md:rounded-xl">
+                    <!-- Left Sidebar with Metadata -->
+                    <div class="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r flex flex-col bg-gray-50">
+                        <div class="gradient-bg p-4 md:p-6 text-white">
+                            <div class="flex justify-between items-start">
+                                <h3 id="chatBotName" class="text-xl md:text-2xl font-bold mb-2"></h3>
+                                <button id="closeChatModal" class="text-white/80 hover:text-white md:hidden">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-sm opacity-90">Created by <span id="botCreator"></span></p>
+                        </div>
+
+                        <!-- Mobile Toggle for Metadata -->
+                        <button class="md:hidden flex items-center justify-between p-4 border-b bg-white" id="toggleMetadata">
+                            <span class="font-medium">View Details</span>
+                            <svg class="w-5 h-5 transform transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div class="hidden md:flex flex-col flex-1 metadata-content">
+                            <div class="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto">
+                                <!-- Stats Section -->
+                                <div class="space-y-4">
+                                    <h4 class="text-sm font-semibold text-gray-500 uppercase">Stats</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Total Pot</span>
+                                            <span id="totalPot" class="font-semibold">0 ETH</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Messages Sent</span>
+                                            <span id="totalMessages" class="font-semibold">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Your Investment</span>
+                                            <span id="totalInvested" class="font-semibold">0 ETH</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Potential Winnings -->
+                                <div class="space-y-4">
+                                    <h4 class="text-sm font-semibold text-gray-500 uppercase">Potential Winnings</h4>
+                                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                        <div class="text-xl md:text-2xl font-bold text-green-600 mb-1" id="potentialWinnings">0 ETH</div>
+                                        <p class="text-sm text-green-700">If you solve the riddle first</p>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Section -->
+                                <div class="space-y-4">
+                                    <h4 class="text-sm font-semibold text-gray-500 uppercase">Progress</h4>
+                                    <div class="space-y-2">
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div id="solveProgress" class="bg-purple-500 h-2 rounded-full" style="width: 0%"></div>
+                                        </div>
+                                        <div class="flex justify-between text-sm text-gray-600">
+                                            <span>Progress to solution</span>
+                                            <span id="progressPercent">0%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Next Message Cost -->
+                                <div class="space-y-4">
+                                    <h4 class="text-sm font-semibold text-gray-500 uppercase">Next Message</h4>
+                                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                                        <div class="text-xl font-bold text-purple-600 mb-1" id="messageCost">0.01 ETH</div>
+                                        <p class="text-sm text-purple-700">Cost increases with each message</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Wallet Balance -->
+                            <div class="border-t p-4 md:p-6">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Wallet Balance</span>
+                                    <span id="walletBalance" class="font-semibold">0.00 ETH</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Chat Area -->
+                    <div class="flex-1 flex flex-col min-h-[50vh] md:min-h-0">
+                        <div class="hidden md:flex justify-end p-4 bg-white border-b">
+                            <button id="closeChatModalDesktop" class="text-gray-500 hover:text-gray-700">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+                            <!-- Messages will be populated here -->
+                        </div>
+
+                        <!-- Input Area -->
+                        <div class="p-4 md:p-6 border-t bg-white mt-auto">
+                            <div class="flex flex-col space-y-3">
+                                <div class="flex items-center space-x-2 md:space-x-4">
+                                    <input type="text" id="messageInput" placeholder="Type your message..." 
+                                           class="flex-1 p-2 md:p-3 text-sm md:text-base rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                                    <button id="sendMessage" class="bg-purple-500 text-white px-3 md:px-6 py-2 md:py-3 rounded-lg hover:bg-purple-600 transition-colors flex items-center whitespace-nowrap">
+                                        <span class="hidden md:inline">Send</span>
+                                        <svg class="w-5 h-5 md:ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center text-xs md:text-sm text-gray-500">
+                                    <span class="hidden md:inline">💡 Tip: Be specific with your questions</span>
+                                    <span>Messages: <span id="messagesSent">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Bot Modal -->
+            <div id="createBotModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+                <div class="bg-white rounded-xl w-full max-w-2xl p-6">
+                    <h3 class="text-2xl font-bold mb-6">Create New Bot</h3>
+                    
+                    <form id="createBotForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bot Name</label>
+                            <input type="text" name="botName" required
+                                   class="w-full p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bot Story</label>
+                            <textarea name="botStory" rows="4" required
+                                      class="w-full p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Hidden Objective</label>
+                            <input type="text" name="objective" required
+                                   class="w-full p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Initial Pot (ETH)</label>
+                            <input type="number" name="initialPot" min="0.1" step="0.1" required
+                                   class="w-full p-3 rounded-lg border focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                        </div>
+                        
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="closeCreateModal" 
+                                    class="px-6 py-2 border rounded-lg hover:bg-gray-50 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" 
+                                    class="px-6 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors">
+                                Create Bot
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Leaderboard Modal -->
+            <div id="leaderboardModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+                <div class="bg-white rounded-xl w-full max-w-2xl p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Leaderboard</h3>
+                        <button id="closeLeaderboardModal" class="text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Tab Navigation -->
+                    <div class="flex mb-6">
+                        <button class="leaderboard-tab active flex-1 py-2 px-4 text-center font-medium border-b-2 border-purple-500" data-tab="creators">
+                            Top Creators
+                        </button>
+                        <button class="leaderboard-tab flex-1 py-2 px-4 text-center font-medium border-b-2 border-transparent" data-tab="solvers">
+                            Top Solvers
+                        </button>
+                    </div>
+
+                    <!-- Time Period Filter -->
+                    <div class="mb-6">
+                        <select id="timePeriod" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-purple-400 focus:border-purple-400">
+                            <option value="day">Last 24 Hours</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+
+                    <!-- Leaderboard Content -->
+                    <div id="creatorsTab" class="leaderboard-content">
+                        <div class="space-y-4">
+                            <!-- Creator entries will be populated here -->
+                        </div>
+                    </div>
+
+                    <div id="solversTab" class="leaderboard-content hidden">
+                        <div class="space-y-4">
+                            <!-- Solver entries will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works Modal -->
+            <div id="howItWorksModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+                <div class="bg-white rounded-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">How It Works</h3>
+                        <button class="close-modal text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-semibold text-purple-600">1. Connect Your Wallet</h4>
+                            <p class="text-gray-600">Start by connecting your Ethereum wallet. This allows you to interact with bots, create challenges, and collect rewards.</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-semibold text-purple-600">2. Choose Your Path</h4>
+                            <div class="pl-6 space-y-3">
+                                <p class="text-gray-600"><span class="font-medium">Solve Riddles:</span> Browse existing bots and attempt to solve their riddles. Each message costs ETH, but solving the riddle first wins you the entire pot!</p>
+                                <p class="text-gray-600"><span class="font-medium">Create Bots:</span> Design your own riddle bot with a unique story and objective. Set an initial pot to attract solvers.</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-semibold text-purple-600">3. Interact & Earn</h4>
+                            <div class="pl-6 space-y-3">
+                                <p class="text-gray-600">• Each message to a bot requires a small ETH payment</p>
+                                <p class="text-gray-600">• Message costs increase as you get closer to the solution</p>
+                                <p class="text-gray-600">• All message fees go into the bot's pot</p>
+                                <p class="text-gray-600">• First to solve the riddle wins the entire pot!</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-semibold text-purple-600">4. Track Progress</h4>
+                            <p class="text-gray-600">Monitor your progress through the progress bar, check potential winnings, and compete for a spot on the leaderboard.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Modal -->
+            <div id="faqModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+                <div class="bg-white rounded-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Frequently Asked Questions</h3>
+                        <button class="close-modal text-gray-500 hover:text-gray-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">What is Sarpoy?</h4>
+                            <p class="text-gray-600">Sarpoy is a decentralized platform where users can create and solve crypto riddles using AI-powered bots. Each riddle has a pot of ETH that grows as users attempt to solve it.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">How do I start solving riddles?</h4>
+                            <p class="text-gray-600">Connect your Ethereum wallet, browse the available bots, and start chatting with one that interests you. Each message costs a small amount of ETH which is added to the pot.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">How do message costs work?</h4>
+                            <p class="text-gray-600">Message costs start small and increase as you get closer to solving the riddle. This creates excitement and grows the pot for the eventual winner.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">Can I create my own riddle bot?</h4>
+                            <p class="text-gray-600">Yes! Click the "Create Bot" button, set up your riddle's story and objective, and fund it with an initial pot to attract solvers.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">How do I know if I'm close to solving a riddle?</h4>
+                            <p class="text-gray-600">Each bot has a progress bar showing how close you are to the solution. The increasing message costs also indicate you're on the right track.</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-lg font-semibold text-purple-600">What happens when I solve a riddle?</h4>
+                            <p class="text-gray-600">If you're the first to solve a riddle, you automatically receive the entire pot of ETH. Your achievement will also be recorded on the leaderboard.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white">
+        <div class="container mx-auto px-6 py-8 max-w-4xl">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- About Section -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">About Sarpoy</h3>
+                    <p class="text-sm text-gray-200">
+                        Sarpoy is a decentralized platform where users can create and interact with AI-powered crypto riddle bots. 
+                        Solve puzzles, earn rewards, and join our growing community of crypto enthusiasts.
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-purple-200">How It Works</a></li>
+                        <li><a href="#" class="hover:text-purple-200">Create Your Bot</a></li>
+                        <li><a href="#" id="showLeaderboard" class="hover:text-purple-200">Leaderboard</a></li>
+                        <li><a href="#" class="hover:text-purple-200">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Community -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Join Our Community</h3>
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-200">
+                            Connect with other riddlers and stay updated on the latest challenges.
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="hover:text-purple-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+                                </svg>
+                            </a>
+                            <a href="#" class="hover:text-purple-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 0C5.374 0 0 5.374 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.237 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.626-5.374-12-12-12z"></path>
+                                </svg>
+                            </a>
+                            <a href="#" class="hover:text-purple-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200/20 mt-8 pt-8 text-sm text-center text-gray-200">
+                <p>© 2024 Sarpoy. All rights reserved.</p>
+                <div class="mt-2 space-x-4">
+                    <a href="#" class="hover:text-purple-200">Terms of Service</a>
+                    <a href="#" class="hover:text-purple-200">Privacy Policy</a>
+                    <a href="#" class="hover:text-purple-200">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        $(document).ready(async function() {
+            await loadTemplates(); // Load templates before doing anything else
+
+            // Function to fetch and render bots
+            async function fetchAndRenderBots(searchTerm = '', sortBy = 'newest') {
+                try {
+                    const queryParams = new URLSearchParams();
+                    if (searchTerm) queryParams.append('search', searchTerm);
+                    if (sortBy) queryParams.append('sort_by', sortBy);
+                    queryParams.append('show_solved', $('#showSolved').is(':checked'));
+                    
+                    const response = await fetch(`/api/bots?${queryParams}`);
+                    if (!response.ok) throw new Error('Failed to fetch bots');
+                    
+                    const bots = await response.json();
+                    const rendered = Mustache.render(window.templates.botCard, { bots: bots });
+                    $('#botGrid').html(rendered);
+                } catch (error) {
+                    console.error('Error fetching bots:', error);
+                    $('#botGrid').html('<p class="text-red-500">Error loading bots. Please try again later.</p>');
+                }
+            }
+
+            // Initial load
+            fetchAndRenderBots();
+
+            // Search functionality with debounce
+            let searchTimeout;
+            $('#searchBots').on('input', function() {
+                const searchTerm = $(this).val();
+                const sortBy = $('#sortBots').val();
+                
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    fetchAndRenderBots(searchTerm, sortBy);
+                }, 300);
+            });
+
+            // Sort functionality
+            $('#sortBots').on('change', function() {
+                const sortBy = $(this).val();
+                const searchTerm = $('#searchBots').val();
+                fetchAndRenderBots(searchTerm, sortBy);
+            });
+
+            // Modal controls
+            $('#createBot').click(() => $('#createBotModal').removeClass('hidden').addClass('flex'));
+            $('#closeCreateModal').click(() => $('#createBotModal').removeClass('flex').addClass('hidden'));
+            
+            // Chat modal controls
+            $(document).on('click', '.start-chat', async function() {
+                const botId = $(this).data('bot-id');
+                try {
+                    const response = await fetch(`/api/chats/${botId}`);
+                    if (!response.ok) throw new Error('Failed to fetch chat session');
+                    
+                    const chatSession = await response.json();
+                    const bot = await (await fetch(`/api/bots/${botId}`)).json();
+                    
+                    // Update modal with bot details
+                    $('#chatBotName').text(bot.name);
+                    $('#totalMessages').text(`${bot.messageCount} messages`);
+                    $('#totalPot').text(`${bot.pot} ETH pot`);
+                    $('#messageCost').text(`${chatSession.current_cost} ETH`);
+                    
+                    // Update progress (this would come from the backend in reality)
+                    const progress = chatSession.progress || 0;
+                    $('#solveProgress').css('width', `${progress}%`);
+                    $('#progressPercent').text(`${progress}%`);
+                    
+                    // Get and display wallet balance
+                    if (window.ethereum) {
+                        const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                        if (accounts.length > 0) {
+                            const balance = await window.ethereum.request({
+                                method: 'eth_getBalance',
+                                params: [accounts[0], 'latest']
+                            });
+                            const ethBalance = parseInt(balance, 16) / 1e18;
+                            $('#walletBalance').text(`Balance: ${ethBalance.toFixed(4)} ETH`);
+                        }
+                    }
+                    
+                    handleNavWithModal('#chatModal', true);
+                    renderMessages(chatSession.messages);
+                    
+                } catch (error) {
+                    console.error('Error starting chat:', error);
+                    alert('Failed to start chat. Please try again.');
+                }
+            });
+            
+            // Handle both close buttons for chat modal
+            $('#closeChatModal, #closeChatModalDesktop').click(function() {
+                handleNavWithModal('#chatModal', false);
+            });
+
+            // Add chat modal to the outside click handler
+            $('#chatModal').click(function(e) {
+                if (e.target === this) {
+                    handleNavWithModal(this, false);
+                }
+            });
+
+            // Sample chat messages
+            const sampleMessages = [
+                { content: "Welcome! Try to figure out my secret objective.", isUser: false, cost: 0 },
+                { content: "Is it related to blockchain technology?", isUser: true, cost: 0.01 },
+                { content: "You're on an interesting path, but you'll need to be more specific.", isUser: false, cost: 0 }
+            ];
+
+            // Render initial chat messages
+            function renderMessages(messages) {
+                const rendered = Mustache.render(window.templates.chatMessage, { messages: messages });
+                $('#chatMessages').html(rendered);
+                $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+            }
+
+            renderMessages(sampleMessages);
+
+            // Update send message handler
+            $('#sendMessage').click(async function() {
+                const messageContent = $('#messageInput').val().trim();
+                if (!messageContent) return;
+
+                const botId = $('#chatBotName').data('bot-id');
+                try {
+                    const response = await fetch(`/api/chats/${botId}/messages`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            content: messageContent,
+                            isUser: true,
+                            cost: currentMessageCost
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Failed to send message');
+                    
+                    const chatSession = await response.json();
+                    currentMessageCost = chatSession.current_cost;
+                    $('#messageCost').text(currentMessageCost);
+                    renderMessages(chatSession.messages);
+                    
+                    $('#messageInput').val('');
+                    
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    alert('Failed to send message. Please try again.');
+                }
+            });
+
+            // Handle message input with Enter key
+            $('#messageInput').keypress(function(e) {
+                if (e.which === 13) {
+                    $('#sendMessage').click();
+                }
+            });
+
+            // Wallet connection simulation
+            $('#connectWallet').click(async function() {
+                if (typeof window.ethereum !== 'undefined') {
+                    try {
+                        // Request account access
+                        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                        const account = accounts[0];
+                        
+                        // Update button text to show connected address
+                        $(this).text(account.substring(0, 6) + '...' + account.substring(38));
+                        $(this).addClass('connected');
+                    } catch (error) {
+                        console.error('Error connecting wallet:', error);
+                        alert('Failed to connect wallet. Please try again.');
+                    }
+                } else {
+                    alert('Please install MetaMask to use this feature!');
+                }
+            });
+
+            // Handle bot creation form submission
+            $('#createBotForm').submit(async function(e) {
+                e.preventDefault();
+                
+                try {
+                    const formData = {
+                        name: $('input[name="botName"]').val(),
+                        description: $('textarea[name="botStory"]').val(),
+                        objective: $('input[name="objective"]').val(),
+                        initial_pot: parseFloat($('input[name="initialPot"]').val())
+                    };
+
+                    const response = await fetch('/api/bots', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) throw new Error('Failed to create bot');
+                    
+                    const result = await response.json();
+                    console.log('Bot created:', result);
+                    
+                    // Close modal and reset form
+                    $('#createBotModal').removeClass('flex').addClass('hidden');
+                    this.reset();
+                } catch (error) {
+                    console.error('Error creating bot:', error);
+                    alert('Failed to create bot. Please try again later.');
+                }
+            });
+
+            async function loadTemplates() {
+                try {
+                    const [botTemplate, messageTemplate] = await Promise.all([
+                        fetch('/static/templates/bot-card.mustache').then(res => res.text()),
+                        fetch('/static/templates/chat-message.mustache').then(res => res.text())
+                    ]);
+                    
+                    window.templates = {
+                        botCard: botTemplate,
+                        chatMessage: messageTemplate
+                    };
+                } catch (error) {
+                    console.error('Error loading templates:', error);
+                    alert('Failed to load templates. Please refresh the page.');
+                }
+            }
+
+            // Leaderboard Modal Controls
+            $('#showLeaderboard').click(() => $('#leaderboardModal').removeClass('hidden').addClass('flex'));
+            $('#closeLeaderboardModal').click(() => $('#leaderboardModal').removeClass('flex').addClass('hidden'));
+
+            // Tab Switching
+            $('.leaderboard-tab').click(function() {
+                $('.leaderboard-tab').removeClass('active border-purple-500').addClass('border-transparent');
+                $(this).addClass('active border-purple-500').removeClass('border-transparent');
+                
+                const tabId = $(this).data('tab');
+                $('.leaderboard-content').addClass('hidden');
+                $(`#${tabId}Tab`).removeClass('hidden');
+                
+                fetchLeaderboardData(tabId, $('#timePeriod').val());
+            });
+
+            // Time Period Change
+            $('#timePeriod').change(function() {
+                const activeTab = $('.leaderboard-tab.active').data('tab');
+                fetchLeaderboardData(activeTab, $(this).val());
+            });
+
+            async function fetchLeaderboardData(type, period) {
+                try {
+                    const response = await fetch(`/api/leaderboard/${type}?period=${period}`);
+                    if (!response.ok) throw new Error('Failed to fetch leaderboard data');
+                    
+                    const data = await response.json();
+                    renderLeaderboard(type, data);
+                } catch (error) {
+                    console.error('Error fetching leaderboard:', error);
+                    $(`#${type}Tab div`).html('<p class="text-red-500">Error loading leaderboard. Please try again later.</p>');
+                }
+            }
+
+            function renderLeaderboard(type, data) {
+                const container = $(`#${type}Tab div`);
+                container.empty();
+                
+                data.forEach((entry, index) => {
+                    const medal = index < 3 ? ['🥇', '🥈', '🥉'][index] : '';
+                    const html = `
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-xl">${medal}</span>
+                                <div>
+                                    <p class="font-medium">${entry.name}</p>
+                                    <p class="text-sm text-gray-500">${entry.address.substring(0, 6)}...${entry.address.substring(38)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold">${entry.earnings} ETH</p>
+                                <p class="text-sm text-gray-500">${type === 'creators' ? 'Total Earnings' : 'Puzzles Solved'}</p>
+                            </div>
+                        </div>
+                    `;
+                    container.append(html);
+                });
+            }
+
+            // Initial load of leaderboard data
+            fetchLeaderboardData('creators', 'all');
+
+            // Add event listener for solved filter
+            $('#showSolved').change(function() {
+                const searchTerm = $('#searchBots').val();
+                const sortBy = $('#sortBots').val();
+                fetchAndRenderBots(searchTerm, sortBy);
+            });
+
+            // Toggle metadata on mobile
+            $('#toggleMetadata').click(function() {
+                const icon = $(this).find('svg');
+                const content = $('.metadata-content');
+                
+                content.slideToggle(300);
+                icon.toggleClass('rotate-180');
+            });
+
+            // Handle both close buttons
+            $('#closeChatModal, #closeChatModalDesktop').click(() => {
+                handleNavWithModal('#chatModal', false);
+            });
+
+            // Reset metadata visibility on screen resize
+            $(window).resize(function() {
+                if ($(window).width() >= 768) { // md breakpoint
+                    $('.metadata-content').show();
+                }
+            });
+
+            // Function to handle nav visibility with modals
+            function handleNavWithModal(modalId, isOpening) {
+                if (isOpening) {
+                    $('nav').addClass('!opacity-0 !pointer-events-none');
+                    $(modalId).removeClass('hidden').addClass('flex');
+                } else {
+                    $('nav').removeClass('!opacity-0 !pointer-events-none');
+                    $(modalId).removeClass('flex').addClass('hidden');
+                }
+            }
+
+            // Update modal open handlers
+            $('a:contains("How It Works")').click(function(e) {
+                e.preventDefault();
+                handleNavWithModal('#howItWorksModal', true);
+            });
+
+            $('a:contains("FAQ")').click(function(e) {
+                e.preventDefault();
+                handleNavWithModal('#faqModal', true);
+            });
+
+            $('#showLeaderboard').click(function(e) {
+                e.preventDefault();
+                handleNavWithModal('#leaderboardModal', true);
+            });
+
+            $('#createBot').click(function() {
+                handleNavWithModal('#createBotModal', true);
+            });
+
+            // Update modal close handlers
+            $('.close-modal, #closeCreateModal, #closeChatModal, #closeChatModalDesktop, #closeLeaderboardModal').click(function() {
+                handleNavWithModal($(this).closest('.fixed'), false);
+            });
+
+            // Close modals when clicking outside
+            $('#howItWorksModal, #faqModal, #leaderboardModal, #createBotModal, #chatModal').click(function(e) {
+                if (e.target === this) {
+                    handleNavWithModal(this, false);
+                }
+            });
+
+            // Update learn more button in hero section
+            $('#learnMore').click(function() {
+                handleNavWithModal('#howItWorksModal', true);
+            });
+
+            // Mobile menu toggle
+            $('#mobileMenuBtn').click(function() {
+                $('#navContent').toggleClass('hidden');
+                // Animate the menu icon if desired
+                $(this).find('svg').toggleClass('rotate-180');
+            });
+
+            // Hide mobile menu on window resize if screen becomes larger
+            $(window).resize(function() {
+                if ($(window).width() >= 768) { // md breakpoint
+                    $('#navContent').removeClass('hidden');
+                }
+            });
+
+            // Hero section button handlers
+            $('#exploreRiddles').click(function() {
+                $('html, body').animate({
+                    scrollTop: $('#botGrid').offset().top - 100
+                }, 800);
+            });
+        });
+    </script>
+</body>
+</html>

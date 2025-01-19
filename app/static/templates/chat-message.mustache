@@ -1,0 +1,10 @@
+{{#messages}}
+<div class="flex {{#isUser}}flex-row-reverse{{/isUser}} items-start space-x-4">
+    <div class="chat-bubble p-3 max-w-[70%] {{#isUser}}bg-purple-100{{/isUser}}">
+        <p class="text-gray-800">{{content}}</p>
+        {{#isUser}}
+        <p class="text-xs text-gray-500 mt-1">Cost: {{cost}} ETH</p>
+        {{/isUser}}
+    </div>
+</div>
+{{/messages}} 
