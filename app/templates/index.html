@@ -6,7 +6,7 @@
     <title>Sarpoy: Crypto Riddler</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mustache.js/4.1.0/mustache.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.7.4/web3.min.js"></script>
+    <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     
     <style>
@@ -137,7 +137,7 @@
                 <div class="w-full md:w-auto grid grid-cols-2 gap-4 md:gap-6">
                     <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
                         <div class="text-3xl md:text-4xl font-bold mb-2">$24.5K</div>
-                        <div class="text-purple-100">Total Rewards</div>
+                        <div class="text-purple-100">Total Rewards in SOL</div>
                     </div>
                     <div class="bg-white/10 backdrop-blur-sm p-6 rounded-xl">
                         <div class="text-3xl md:text-4xl font-bold mb-2">1.2K</div>
@@ -537,7 +537,7 @@
                             </a>
                             <a href="#" class="hover:text-purple-200">
                                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+                                    <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418z"></path>
                                 </svg>
                             </a>
                         </div>
@@ -628,16 +628,17 @@
                     $('#progressPercent').text(`${progress}%`);
                     
                     // Get and display wallet balance
-                    if (window.ethereum) {
-                        const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-                        if (accounts.length > 0) {
-                            const balance = await window.ethereum.request({
-                                method: 'eth_getBalance',
-                                params: [accounts[0], 'latest']
-                            });
-                            const ethBalance = parseInt(balance, 16) / 1e18;
-                            $('#walletBalance').text(`Balance: ${ethBalance.toFixed(4)} ETH`);
-                        }
+                    if (window.solana && window.solana.isPhantom) {
+                        const connection = new solanaWeb3.Connection(
+                            solanaWeb3.clusterApiUrl('mainnet-beta'),
+                            'confirmed'
+                        );
+                        
+                        const publicKey = window.solana.publicKey;
+                        const balance = await connection.getBalance(publicKey);
+                        const solBalance = balance / solanaWeb3.LAMPORTS_PER_SOL;
+                        
+                        $('#walletBalance').text(`${solBalance.toFixed(4)} SOL`);
                     }
                     
                     handleNavWithModal('#chatModal', true);
@@ -720,21 +721,26 @@
 
             // Wallet connection simulation
             $('#connectWallet').click(async function() {
-                if (typeof window.ethereum !== 'undefined') {
-                    try {
-                        // Request account access
-                        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-                        const account = accounts[0];
-                        
-                        // Update button text to show connected address
-                        $(this).text(account.substring(0, 6) + '...' + account.substring(38));
-                        $(this).addClass('connected');
-                    } catch (error) {
-                        console.error('Error connecting wallet:', error);
-                        alert('Failed to connect wallet. Please try again.');
+                try {
+                    // Check if Phantom is installed
+                    const isPhantomInstalled = window.solana && window.solana.isPhantom;
+                    
+                    if (!isPhantomInstalled) {
+                        alert('Please install Phantom wallet to use this feature!');
+                        return;
                     }
-                } else {
-                    alert('Please install MetaMask to use this feature!');
+
+                    // Connect to Phantom
+                    const resp = await window.solana.connect();
+                    const publicKey = resp.publicKey.toString();
+                    
+                    // Update button text to show connected address
+                    $(this).text(publicKey.substring(0, 4) + '...' + publicKey.substring(-4));
+                    $(this).addClass('connected');
+                    
+                } catch (error) {
+                    console.error('Error connecting wallet:', error);
+                    alert('Failed to connect wallet. Please try again.');
                 }
             });
 
@@ -840,7 +846,7 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <p class="font-bold">${entry.earnings} ETH</p>
+                                <p class="font-bold">${entry.earnings} SOL</p>
                                 <p class="text-sm text-gray-500">${type === 'creators' ? 'Total Earnings' : 'Puzzles Solved'}</p>
                             </div>
                         </div>
