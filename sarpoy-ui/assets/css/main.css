@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --solana-green: #00ff95;
+  --solana-purple: #9945ff;
+}
+
+body {
+  @apply bg-slate-950 text-white;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-700 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-600;
+}
+
+/* Glass effect */
+.glass {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10;
+}
+
+/* Gradient text */
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-solana-400 to-purple-400;
+}
+
+/* Button styles */
+.btn-primary {
+  @apply px-4 py-2 bg-gradient-to-r from-solana-500 to-purple-500 rounded-lg font-semibold
+         hover:from-solana-400 hover:to-purple-400 transition-all duration-200
+         disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg font-semibold
+         hover:bg-slate-700 transition-all duration-200;
+}
+
+/* Input styles */
+.input-field {
+  @apply w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg
+         focus:outline-none focus:ring-2 focus:ring-solana-500 focus:border-transparent
+         placeholder-slate-500 transition-all duration-200;
+}
+
+/* Card styles */
+.card {
+  @apply glass rounded-2xl p-6 hover:border-solana-500/30 transition-all duration-300;
+}
+
+/* Chat bubble */
+.chat-bubble-user {
+  @apply bg-solana-600 text-white rounded-2xl rounded-tr-sm px-4 py-2 max-w-[80%];
+}
+
+.chat-bubble-bot {
+  @apply bg-slate-800 text-slate-200 rounded-2xl rounded-tl-sm px-4 py-2 max-w-[80%];
+}
