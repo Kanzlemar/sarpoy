@@ -15,7 +15,15 @@
       <!-- Left: Bot Info -->
       <div class="lg:col-span-1">
         <div class="card mb-6">
-          <h1 class="text-2xl font-bold mb-2">{{ bot.name }}</h1>
+          <div class="flex items-start justify-between mb-2">
+            <h1 class="text-2xl font-bold">{{ bot.name }}</h1>
+            <span
+              v-if="bot.isFree"
+              class="px-2 py-1 bg-purple-500/20 text-purple-400 text-xs rounded-full"
+            >
+              FREE DEMO
+            </span>
+          </div>
           <span
             :class="bot.isSolved ? 'bg-green-500/20 text-green-400' : 'bg-solana-500/20 text-solana-400'"
             class="inline-block px-3 py-1 text-sm rounded-full mb-4"
@@ -28,7 +36,8 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between py-2 border-b border-slate-800">
               <span class="text-slate-400">Prize Pool</span>
-              <span class="font-semibold text-yellow-400">🏆 {{ bot.pot }} SOL</span>
+              <span v-if="bot.isFree" class="font-semibold text-purple-400">🎮 Free Demo</span>
+              <span v-else class="font-semibold text-yellow-400">🏆 {{ bot.pot }} SOL</span>
             </div>
             <div class="flex items-center justify-between py-2 border-b border-slate-800">
               <span class="text-slate-400">Messages</span>
@@ -49,7 +58,7 @@
         <div class="card">
           <h3 class="font-bold mb-2">🎯 Objective</h3>
           <p class="text-slate-400 text-sm">
-            Figure out the secret objective through conversation. The bot will guide you with hints!
+            {{ bot.isFree ? 'Chat with the bot and figure out the answer. Submit your solution when you think you\'ve got it!' : 'Figure out the secret objective through conversation. The bot will guide you with hints!' }}
           </p>
         </div>
       </div>
@@ -60,18 +69,22 @@
           <!-- Chat Header -->
           <div class="flex items-center justify-between pb-4 border-b border-slate-800">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-solana-500 to-purple-500 flex items-center justify-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center"
+                :class="bot.isFree ? 'bg-gradient-to-br from-purple-500 to-pink-500' : 'bg-gradient-to-br from-solana-500 to-purple-500'"
+              >
                 <span class="font-bold">🤖</span>
               </div>
               <div>
                 <h3 class="font-bold">{{ bot.name }}</h3>
                 <p class="text-sm text-slate-400">
-                  Cost: <span class="text-solana-400">{{ currentCost }} SOL</span>
+                  <span v-if="bot.isFree" class="text-purple-400">No cost - Free demo!</span>
+                  <span v-else>Cost: <span class="text-solana-400">{{ currentCost }} SOL</span></span>
                 </p>
               </div>
             </div>
             <button
-              v-if="!isCreator"
+              v-if="isCreator && !bot.isFree"
               @click="showSubmitModal = true"
               class="btn-primary text-sm"
             >
@@ -128,7 +141,10 @@
                 <span v-else>Send</span>
               </button>
             </form>
-            <p class="text-xs text-slate-500 mt-2">
+            <p v-if="bot.isFree" class="text-xs text-purple-400 mt-2">
+              🎮 This is a free demo puzzle. Messages are free and the bot will guide you with hints!
+            </p>
+            <p v-else class="text-xs text-slate-500 mt-2">
               💡 Each message costs {{ currentCost }} SOL. The cost increases with each message!
             </p>
           </div>
@@ -136,12 +152,13 @@
       </div>
     </div>
 
-    <!-- Submit Solution Modal -->
+    <!-- Submit Solution Modal (prize bots only) -->
     <div v-if="showSubmitModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div class="glass rounded-2xl p-6 w-full max-w-md mx-4">
         <h3 class="text-xl font-bold mb-4">Submit Solution</h3>
         <p class="text-slate-400 text-sm mb-4">
-          Only the creator can verify solutions. Enter the solver's address and mark if it's correct.
+          Only the creator can verify solutions. Enter the solver's address, include their submitted answer,
+          and mark whether it is correct.
         </p>
         <input
           v-model="solutionAddress"
@@ -149,17 +166,23 @@
           placeholder="Solver's wallet address"
           class="input-field mb-4"
         />
+        <textarea
+          v-model="solutionText"
+          placeholder="Paste the solver's answer here..."
+          class="input-field h-28 resize-none mb-4"
+        />
         <div class="flex gap-3 mb-6">
           <button
             @click="submitSolution(true)"
             class="btn-primary flex-1"
-            :disabled="!solutionAddress"
+            :disabled="!canSubmitSolution"
           >
             ✓ Correct!
           </button>
           <button
             @click="submitSolution(false)"
             class="btn-secondary flex-1"
+            :disabled="!canSubmitSolution"
           >
             ✗ Wrong
           </button>
@@ -173,7 +196,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick, watch, computed } from 'vue'
 
 // Types
 interface Bot {
@@ -185,6 +208,7 @@ interface Bot {
   messageCount: number
   createdAt: string
   isSolved: boolean
+  isFree: boolean
 }
 
 interface Message {
@@ -205,6 +229,7 @@ const sending = ref(false)
 const isTyping = ref(false)
 const showSubmitModal = ref(false)
 const solutionAddress = ref('')
+const solutionText = ref('')
 const messagesContainer = ref<HTMLElement | null>(null)
 
 // API
@@ -228,11 +253,21 @@ const scrollToBottom = async () => {
 const fetchBot = async () => {
   loading.value = true
   try {
-    bot.value = await api.fetchBot(botId)
+    const botData = await api.fetchBot(botId)
+    bot.value = {
+      id: botData.id,
+      name: botData.name,
+      description: botData.description,
+      creator: botData.creator,
+      pot: botData.pot,
+      messageCount: botData.message_count,
+      createdAt: botData.created_at,
+      isSolved: botData.is_solved,
+      isFree: botData.is_free || false
+    }
   } catch (e) {
     console.error('Failed to fetch bot:', e)
-    // Use mock data
-    bot.value = getMockBot()
+    bot.value = null
   }
 
   // Load chat
@@ -245,12 +280,7 @@ const fetchBot = async () => {
     }))
     currentCost.value = chat.current_cost
   } catch (e) {
-    // Initialize with welcome message
-    messages.value = [{
-      content: "Welcome! I'm the " + bot.value?.name + " bot. Try to figure out my secret objective. Each message you send will cost SOL, and the price increases with each attempt!",
-      isUser: false,
-      cost: 0
-    }]
+    console.error('Failed to fetch chat:', e)
   }
 
   await scrollToBottom()
@@ -259,7 +289,7 @@ const fetchBot = async () => {
 
 // Send message
 const handleSendMessage = async () => {
-  if (!messageInput.value.trim() || sending.value) return
+  if (!messageInput.value.trim() || sending.value || !bot.value) return
 
   const content = messageInput.value
   messageInput.value = ''
@@ -269,28 +299,22 @@ const handleSendMessage = async () => {
   messages.value.push({
     content,
     isUser: true,
-    cost: currentCost.value
+    cost: bot.value.isFree ? 0 : currentCost.value
   })
   await scrollToBottom()
 
-  // Simulate payment and API call
+  // Call API to send message
   try {
-    // In production, this would verify the payment transaction
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    const chat = await api.sendMessage(botId, content)
 
-    // Update cost
-    currentCost.value = Number((currentCost.value * 1.05).toFixed(6))
+    // Update messages and cost from response
+    messages.value = chat.messages.map((m: any) => ({
+      content: m.content,
+      isUser: m.is_user,
+      cost: m.cost
+    }))
+    currentCost.value = chat.current_cost
 
-    // Add bot response
-    isTyping.value = true
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    isTyping.value = false
-
-    messages.value.push({
-      content: getBotResponse(),
-      isUser: false,
-      cost: 0
-    })
     await scrollToBottom()
   } catch (e) {
     console.error('Failed to send message:', e)
@@ -301,10 +325,13 @@ const handleSendMessage = async () => {
 
 // Submit solution (creator only)
 const submitSolution = async (isCorrect: boolean) => {
-  if (!solutionAddress.value) return
+  if (!canSubmitSolution.value) return
 
   try {
-    await api.submitSolution(botId, 'Solution', solutionAddress.value, isCorrect)
+    const solverAddress = solutionAddress.value.trim()
+    const solverAnswer = solutionText.value.trim()
+
+    await api.submitSolution(botId, solverAnswer, solverAddress, isCorrect)
     showSubmitModal.value = false
 
     // Update bot status
@@ -314,32 +341,22 @@ const submitSolution = async (isCorrect: boolean) => {
 
     messages.value.push({
       content: isCorrect
-        ? '🎉 Correct! The solution has been verified and the prize transferred!'
-        : 'That\'s not quite right. Keep trying!',
+        ? `🎉 Correct! The solution from ${solverAddress} has been verified and the prize transferred!`
+        : `✗ ${solverAddress}'s answer wasn't quite right. Keep trying!`,
       isUser: false,
       cost: 0
     })
+    solutionAddress.value = ''
+    solutionText.value = ''
     await scrollToBottom()
   } catch (e) {
     console.error('Failed to submit solution:', e)
   }
 }
 
-// Bot responses based on keywords
-const getBotResponse = () => {
-  const responses = [
-    "Interesting approach! Keep trying...",
-    "Not quite, but you're on the right track.",
-    "Hmm, that's one way to look at it. Try another angle!",
-    "Good guess! But no, that's not it.",
-    "The objective is hidden in my clues. Read carefully!",
-    "Getting warmer... or maybe colder?",
-    "Think about what I said before. The answer is there!",
-    "You're trying hard! The solution is simpler than you think.",
-    "Keep going! The prize awaits the clever solver."
-  ]
-  return responses[Math.floor(Math.random() * responses.length)]
-}
+const canSubmitSolution = computed(() => {
+  return solutionAddress.value.trim().length > 0 && solutionText.value.trim().length > 0
+})
 
 const formatDate = (dateStr: string) => {
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -349,18 +366,6 @@ const formatDate = (dateStr: string) => {
     minute: '2-digit'
   })
 }
-
-// Mock data
-const getMockBot = (): Bot => ({
-  id: botId,
-  name: 'Mystery Number',
-  description: 'Guess the secret number between 1-1000. Each guess costs SOL!',
-  creator: '7nYhPEvPm4YxS3Rf4kVR8F7YvZ3X9m2',
-  pot: 0.5,
-  messageCount: 23,
-  createdAt: new Date().toISOString(),
-  isSolved: false
-})
 
 onMounted(fetchBot)
 

@@ -43,6 +43,52 @@
       </div>
     </div>
 
+    <!-- Demo Bots Section (shown when no prize bots exist) -->
+    <div v-else-if="showDemoBots" class="mb-8">
+      <div class="bg-gradient-to-r from-purple-500/10 to-solana-500/10 border border-purple-500/20 rounded-2xl p-6 mb-6">
+        <p class="text-purple-300 text-center">
+          No prize puzzles yet? Try these free demo puzzles to see how it works!
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <NuxtLink
+          v-for="bot in demoBots"
+          :key="bot.id"
+          :to="`/bots/${bot.id}`"
+          class="card group cursor-pointer border-purple-500/30 hover:border-purple-500/50"
+        >
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <h3 class="text-lg font-bold group-hover:text-purple-400 transition-colors">
+                {{ bot.name }}
+              </h3>
+              <p class="text-sm text-slate-400">Demo Bot</p>
+            </div>
+            <span class="px-2 py-1 bg-purple-500/20 text-purple-400 text-xs rounded-full">
+              FREE
+            </span>
+          </div>
+
+          <p class="text-slate-400 text-sm mb-4 line-clamp-2">{{ bot.description }}</p>
+
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-1">
+              <span class="text-purple-400">🎮</span>
+              <span class="font-semibold">No SOL needed</span>
+            </div>
+            <div class="text-slate-400">
+              Free to play
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
+            <span>{{ formatDate(bot.createdAt) }}</span>
+            <span>Demo</span>
+          </div>
+        </NuxtLink>
+      </div>
+    </div>
+
     <!-- Empty State -->
     <div v-else-if="bots.length === 0" class="text-center py-16">
       <div class="text-6xl mb-4">🧩</div>
@@ -97,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 // Types
 interface Bot {
@@ -109,6 +155,7 @@ interface Bot {
   messageCount: number
   createdAt: string
   isSolved: boolean
+  isFree?: boolean
 }
 
 // State
@@ -116,6 +163,8 @@ const search = ref('')
 const sortBy = ref('newest')
 const loading = ref(true)
 const bots = ref<Bot[]>([])
+const demoBots = ref<Bot[]>([])
+const showDemoBots = ref(false)
 
 // API
 const api = useApi()
@@ -131,14 +180,60 @@ const formatDate = (dateStr: string) => {
 const fetchBots = async () => {
   loading.value = true
   try {
-    bots.value = await api.fetchBots({
-      search: search.value,
-      showSolved: true
-    })
+    const [prizeBots, demoData] = await Promise.all([
+      api.fetchBots({ search: search.value, showSolved: true }),
+      api.fetchDemoBots()
+    ])
+
+    bots.value = prizeBots.map((bot: any) => ({
+      id: bot.id,
+      name: bot.name,
+      description: bot.description,
+      creator: bot.creator,
+      pot: bot.pot,
+      messageCount: bot.message_count ?? bot.messageCount ?? 0,
+      createdAt: bot.created_at ?? bot.createdAt,
+      isSolved: bot.is_solved ?? bot.isSolved ?? false,
+      isFree: bot.is_free ?? bot.isFree ?? false
+    }))
+
+    demoBots.value = demoData.map((bot: any) => ({
+      id: bot.id,
+      name: bot.name,
+      description: bot.description,
+      creator: bot.creator,
+      pot: bot.pot,
+      messageCount: bot.message_count ?? bot.messageCount ?? 0,
+      createdAt: bot.created_at ?? bot.createdAt,
+      isSolved: bot.is_solved ?? bot.isSolved ?? false,
+      isFree: true
+    }))
+
+    applySort()
+
+    // Show demo bots if no prize bots exist but demos do
+    showDemoBots.value = bots.value.length === 0 && demoBots.value.length > 0
   } catch (e) {
     console.error('Failed to fetch bots:', e)
-    // Use mock data for demo
-    bots.value = getMockBots()
+    // Try to fetch demo bots as fallback
+    try {
+      const demoData = await api.fetchDemoBots()
+      demoBots.value = demoData.map((bot: any) => ({
+        id: bot.id,
+        name: bot.name,
+        description: bot.description,
+        creator: bot.creator,
+        pot: bot.pot,
+        messageCount: bot.message_count ?? bot.messageCount ?? 0,
+        createdAt: bot.created_at ?? bot.createdAt,
+        isSolved: bot.is_solved ?? bot.isSolved ?? false,
+        isFree: true
+      }))
+      showDemoBots.value = true
+    } catch (demoError) {
+      console.error('Failed to fetch demo bots:', demoError)
+      showDemoBots.value = false
+    }
   } finally {
     loading.value = false
   }
@@ -151,69 +246,27 @@ const debouncedSearch = () => {
   searchTimeout = setTimeout(fetchBots, 300)
 }
 
-// Mock data for demo
-const getMockBots = (): Bot[] => [
-  {
-    id: 1,
-    name: 'Mystery Number',
-    description: 'Guess the secret number between 1-1000. Each guess costs SOL!',
-    creator: '7nYhPEvPm4YxS3Rf4kVR8F7YvZ3X9m2',
-    pot: 0.5,
-    messageCount: 23,
-    createdAt: new Date().toISOString(),
-    isSolved: false
-  },
-  {
-    id: 2,
-    name: 'Word Cipher',
-    description: 'Decode the secret message hidden in my clues. Can you break the cipher?',
-    creator: '8mZiJSwZx5B4Tf5gY9T2a8Wc1D6E7F',
-    pot: 1.2,
-    messageCount: 45,
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
-    isSolved: false
-  },
-  {
-    id: 3,
-    name: 'Pattern Recognition',
-    description: 'Find the pattern in the sequence: 2, 4, 8, 16, ?',
-    creator: '9oNqKTxAb6C5Ug6hZ0U3B9Xc2E8G4H',
-    pot: 2.5,
-    messageCount: 89,
-    createdAt: new Date(Date.now() - 172800000).toISOString(),
-    isSolved: true
-  },
-  {
-    id: 4,
-    name: 'Prime Finder',
-    description: 'Find the 10th prime number. Hints available at a cost!',
-    creator: '1pQrS2d8mL7j4nV9t2w6xZ3yB5c7e',
-    pot: 0.8,
-    messageCount: 12,
-    createdAt: new Date(Date.now() - 259200000).toISOString(),
-    isSolved: false
-  },
-  {
-    id: 5,
-    name: 'Riddle Me This',
-    description: 'I speak without a mouth and hear without ears. What am I?',
-    creator: '2qRtU9e5nA6k5oP8s3xV1w9zA4d6f',
-    pot: 0.3,
-    messageCount: 156,
-    createdAt: new Date(Date.now() - 345600000).toISOString(),
-    isSolved: false
-  },
-  {
-    id: 6,
-    name: 'Binary Puzzle',
-    description: 'Solve the binary puzzle to reveal the hidden message.',
-    creator: '3sTuV0f7pB7l4qR6t2yW8xZ0c5e8g',
-    pot: 1.5,
-    messageCount: 67,
-    createdAt: new Date(Date.now() - 432000000).toISOString(),
-    isSolved: true
+const applySort = () => {
+  const sort = sortBy.value
+  const sorted = [...bots.value]
+
+  const getTime = (value?: string) => (value ? new Date(value).getTime() : 0)
+
+  switch (sort) {
+    case 'pot-size':
+      sorted.sort((a, b) => (b.pot ?? 0) - (a.pot ?? 0))
+      break
+    case 'popularity':
+      sorted.sort((a, b) => (b.messageCount ?? 0) - (a.messageCount ?? 0))
+      break
+    default:
+      sorted.sort((a, b) => getTime(b.createdAt) - getTime(a.createdAt))
   }
-]
+
+  bots.value = sorted
+}
+
+watch(sortBy, applySort)
 
 // Fetch on load
 fetchBots()

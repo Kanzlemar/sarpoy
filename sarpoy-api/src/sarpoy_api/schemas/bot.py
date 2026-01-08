@@ -17,6 +17,7 @@ class Bot(CamelModel):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     is_solved: bool = False
     is_hot: bool = False
+    is_free: bool = False
 
 
 class BotCreate(CamelModel):
@@ -25,3 +26,9 @@ class BotCreate(CamelModel):
     objective: str
     initial_pot: float
     creator_pubkey: str
+
+
+class Stats(CamelModel):
+    active_bots: int
+    total_volume: float
+    puzzles_solved: int

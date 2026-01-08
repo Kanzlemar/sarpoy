@@ -3,6 +3,26 @@ const config = useRuntimeConfig()
 export function useApi() {
   const baseUrl = config.public.apiBase
 
+  // Stats
+  const fetchStats = async () => {
+    const response = await fetch(`${baseUrl}/api/v1/bots/stats`)
+    if (!response.ok) throw new Error('Failed to fetch stats')
+    return response.json()
+  }
+
+  const fetchFeaturedBots = async () => {
+    const response = await fetch(`${baseUrl}/api/v1/bots/featured`)
+    if (!response.ok) throw new Error('Failed to fetch featured bots')
+    return response.json()
+  }
+
+  const fetchDemoBots = async () => {
+    const response = await fetch(`${baseUrl}/api/v1/bots/demo`)
+    if (!response.ok) throw new Error('Failed to fetch demo bots')
+    return response.json()
+  }
+
+  // Bots
   const fetchBots = async (params?: { search?: string; showSolved?: boolean }) => {
     const query = new URLSearchParams()
     if (params?.search) query.set('search', params.search)
@@ -35,6 +55,7 @@ export function useApi() {
     return response.json()
   }
 
+  // Chat
   const getChat = async (botId: number) => {
     const response = await fetch(`${baseUrl}/api/v1/chats/${botId}`)
     if (!response.ok) throw new Error('Chat not found')
@@ -61,6 +82,20 @@ export function useApi() {
     return response.json()
   }
 
+  // Leaderboard
+  const fetchLeaderboard = async (type: 'creators' | 'solvers') => {
+    const response = await fetch(`${baseUrl}/api/v1/leaderboard/${type}`)
+    if (!response.ok) throw new Error('Failed to fetch leaderboard')
+    return response.json()
+  }
+
+  const fetchRecentSolves = async (limit = 10) => {
+    const response = await fetch(`${baseUrl}/api/v1/leaderboard/recent-solves?limit=${limit}`)
+    if (!response.ok) throw new Error('Failed to fetch recent solves')
+    return response.json()
+  }
+
+  // Auth
   const getNonce = async (address: string) => {
     const response = await fetch(`${baseUrl}/api/v1/wallet/auth/nonce/${address}`)
     if (!response.ok) throw new Error('Failed to get nonce')
@@ -78,12 +113,17 @@ export function useApi() {
   }
 
   return {
+    fetchStats,
+    fetchFeaturedBots,
+    fetchDemoBots,
     fetchBots,
     fetchBot,
     createBot,
     getChat,
     sendMessage,
     submitSolution,
+    fetchLeaderboard,
+    fetchRecentSolves,
     getNonce,
     verifySignature
   }

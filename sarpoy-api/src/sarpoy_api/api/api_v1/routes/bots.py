@@ -4,10 +4,36 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
 from ....core.solana import get_sarpoy_client, validate_solana_address
-from ....schemas.bot import Bot, BotCreate
-from ....services.sample_data import sample_bots
+from ....schemas.bot import Bot, BotCreate, Stats
+from ....services.sample_data import sample_bots, demo_bots
 
 router = APIRouter()
+
+
+@router.get("/stats", response_model=Stats)
+async def get_stats() -> Stats:
+    """Get platform statistics."""
+    active_bots = len([bot for bot in sample_bots if not bot.is_solved])
+    total_volume = sum(bot.pot for bot in sample_bots)
+    puzzles_solved = len([bot for bot in sample_bots if bot.is_solved])
+
+    return Stats(
+        active_bots=active_bots,
+        total_volume=total_volume,
+        puzzles_solved=puzzles_solved,
+    )
+
+
+@router.get("/featured", response_model=list[Bot])
+async def get_featured_bots() -> list[Bot]:
+    """Get featured/hot bots for homepage."""
+    return [bot for bot in sample_bots if bot.is_hot][:6]
+
+
+@router.get("/demo", response_model=list[Bot])
+async def get_demo_bots() -> list[Bot]:
+    """Get free demo bots for users to try."""
+    return demo_bots
 
 
 @router.get("", response_model=list[Bot])
@@ -107,11 +133,18 @@ async def create_bot(payload: BotCreate) -> Bot:
 
 @router.get("/{bot_id}", response_model=Bot)
 async def get_bot(bot_id: int) -> Bot:
-    """Get a bot by ID."""
+    """Get a bot by ID. Checks both prize bots and demo bots."""
+    # First check prize bots
     bot = next((bot for bot in sample_bots if bot.id == bot_id), None)
-    if not bot:
-        raise HTTPException(status_code=404, detail="Bot not found")
-    return bot
+    if bot:
+        return bot
+
+    # Then check demo bots
+    demo_bot = next((bot for bot in demo_bots if bot.id == bot_id), None)
+    if demo_bot:
+        return demo_bot
+
+    raise HTTPException(status_code=404, detail="Bot not found")
 
 
 @router.get("/{bot_id}/onchain", response_model=Bot)

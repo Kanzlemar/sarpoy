@@ -10,3 +10,11 @@ class LeaderboardEntry(CamelModel):
     address: str
     earnings: float
     solved: Optional[int] = None
+
+
+class RecentSolve(CamelModel):
+    id: int
+    bot_name: str
+    solver: str
+    prize: float
+    time_ago: str

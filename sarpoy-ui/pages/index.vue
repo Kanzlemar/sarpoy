@@ -37,43 +37,123 @@
       </div>
     </div>
 
-    <!-- Featured Bots -->
-    <div class="mb-16">
+    <!-- Puzzle Listings -->
+    <div v-if="loading" class="mb-16">
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold">Featured Puzzles</h2>
-        <NuxtLink to="/bots" class="text-solana-400 hover:text-solana-300">
-          View All →
-        </NuxtLink>
+        <h2 class="text-2xl font-bold">Loading Puzzles...</h2>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div v-for="bot in featuredBots" :key="bot.id" class="card group cursor-pointer">
-          <div class="flex items-start justify-between mb-4">
-            <div>
-              <h3 class="text-lg font-bold group-hover:text-solana-400 transition-colors">
-                {{ bot.name }}
-              </h3>
-              <p class="text-sm text-slate-400">{{ bot.creator.slice(0, 8) }}...</p>
-            </div>
-            <span v-if="bot.isSolved" class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">
-              Solved
-            </span>
-            <span v-else class="px-2 py-1 bg-solana-500/20 text-solana-400 text-xs rounded-full">
-              Active
-            </span>
-          </div>
-          <p class="text-slate-300 text-sm mb-4 line-clamp-2">{{ bot.description }}</p>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-yellow-400">🏆</span>
-              <span class="font-semibold">{{ bot.pot }} SOL</span>
-            </div>
-            <div class="text-sm text-slate-400">
-              {{ bot.messageCount }} messages
-            </div>
+        <div v-for="i in 3" :key="`skeleton-${i}`" class="card animate-pulse">
+          <div class="h-6 bg-slate-800 rounded w-1/2 mb-4"></div>
+          <div class="h-4 bg-slate-800 rounded w-full mb-2"></div>
+          <div class="h-4 bg-slate-800 rounded w-2/3 mb-4"></div>
+          <div class="flex justify-between">
+            <div class="h-4 bg-slate-800 rounded w-20"></div>
+            <div class="h-4 bg-slate-800 rounded w-16"></div>
           </div>
         </div>
       </div>
     </div>
+
+    <template v-else>
+      <!-- Demo Bots (shown when no real puzzles exist) -->
+      <div v-if="showDemoBots" class="mb-16">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Try Free Demos</h2>
+          <NuxtLink to="/bots" class="text-solana-400 hover:text-solana-300">
+            View All Puzzles →
+          </NuxtLink>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500/10 to-solana-500/10 border border-purple-500/20 rounded-2xl p-6 mb-6">
+          <p class="text-purple-300 text-center">
+            No prize puzzles yet? Try these free demo puzzles to see how it works!
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <NuxtLink
+            v-for="bot in demoBots"
+            :key="bot.id"
+            :to="`/bots/${bot.id}`"
+            class="card group cursor-pointer border-purple-500/30 hover:border-purple-500/50"
+          >
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold group-hover:text-purple-400 transition-colors">
+                  {{ bot.name }}
+                </h3>
+                <p class="text-sm text-slate-400">Demo Bot</p>
+              </div>
+              <span class="px-2 py-1 bg-purple-500/20 text-purple-400 text-xs rounded-full">
+                FREE
+              </span>
+            </div>
+            <p class="text-slate-300 text-sm mb-4 line-clamp-2">{{ bot.description }}</p>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-purple-400">🎮</span>
+                <span class="font-semibold">No SOL needed</span>
+              </div>
+              <div class="text-sm text-slate-400">
+                Free to play
+              </div>
+            </div>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <!-- Featured Bots (real prize puzzles) -->
+      <div v-else-if="featuredBots.length > 0" class="mb-16">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Featured Puzzles</h2>
+          <NuxtLink to="/bots" class="text-solana-400 hover:text-solana-300">
+            View All →
+          </NuxtLink>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <NuxtLink
+            v-for="bot in featuredBots"
+            :key="bot.id"
+            :to="`/bots/${bot.id}`"
+            class="card group cursor-pointer"
+          >
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold group-hover:text-solana-400 transition-colors">
+                  {{ bot.name }}
+                </h3>
+                <p class="text-sm text-slate-400">{{ bot.creator.slice(0, 8) }}...</p>
+              </div>
+              <span v-if="bot.isSolved" class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">
+                Solved
+              </span>
+              <span v-else class="px-2 py-1 bg-solana-500/20 text-solana-400 text-xs rounded-full">
+                Active
+              </span>
+            </div>
+            <p class="text-slate-300 text-sm mb-4 line-clamp-2">{{ bot.description }}</p>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-yellow-400">🏆</span>
+                <span class="font-semibold">{{ bot.pot }} SOL</span>
+              </div>
+              <div class="text-sm text-slate-400">
+                {{ bot.messageCount }} messages
+              </div>
+            </div>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div v-else class="mb-16 text-center py-12">
+        <div class="text-5xl mb-4">🧠</div>
+        <h2 class="text-2xl font-bold mb-2">No puzzles yet</h2>
+        <p class="text-slate-400 mb-6">Be the first to deploy a puzzle and kick off the prize pool.</p>
+        <NuxtLink to="/create" class="btn-primary">
+          Create Puzzle
+        </NuxtLink>
+      </div>
+    </template>
 
     <!-- How It Works -->
     <div>
@@ -106,42 +186,67 @@
 </template>
 
 <script setup lang="ts">
-// Homepage
 const stats = ref({
-  activeBots: 42,
-  totalVolume: '1,234',
-  puzzlesSolved: 567
+  activeBots: 0,
+  totalVolume: '0',
+  puzzlesSolved: 0
 })
 
-const featuredBots = ref([
-  {
-    id: 1,
-    name: 'Mystery Number',
-    description: 'Guess the secret number between 1-1000',
-    creator: '7nYhPEvPm4YxS3Rf4kVR8F7YvZ3X9m2',
-    pot: 0.5,
-    isSolved: false,
-    messageCount: 23
-  },
-  {
-    id: 2,
-    name: 'Word Cipher',
-    description: 'Decode the secret message hidden in the clues',
-    creator: '8mZiJSwZx5B4Tf5gY9T2a8Wc1D6E7F',
-    pot: 1.2,
-    isSolved: false,
-    messageCount: 45
-  },
-  {
-    id: 3,
-    name: 'Pattern Recognition',
-    description: 'Find the pattern in the sequence',
-    creator: '9oNqKTxAb6C5Ug6hZ0U3B9Xc2E8G4H',
-    pot: 2.5,
-    isSolved: true,
-    messageCount: 89
+const featuredBots = ref<any[]>([])
+const demoBots = ref<any[]>([])
+const showDemoBots = ref(false)
+const loading = ref(true)
+
+const api = useApi()
+
+const normalizeBot = (bot: any) => ({
+  id: bot.id,
+  name: bot.name,
+  description: bot.description,
+  creator: bot.creator,
+  pot: bot.pot,
+  isSolved: bot.is_solved ?? bot.isSolved ?? false,
+  messageCount: bot.message_count ?? bot.messageCount ?? 0
+})
+
+const fetchData = async () => {
+  try {
+    // Fetch stats and featured bots in parallel
+    const [statsData, featuredData, demoData] = await Promise.all([
+      api.fetchStats(),
+      api.fetchFeaturedBots(),
+      api.fetchDemoBots()
+    ])
+
+    stats.value = {
+      activeBots: statsData.activeBots ?? 0,
+      totalVolume: Number(statsData.totalVolume ?? 0).toLocaleString(),
+      puzzlesSolved: statsData.puzzlesSolved ?? 0
+    }
+
+    featuredBots.value = featuredData.map(normalizeBot)
+
+    demoBots.value = demoData.map(normalizeBot)
+
+    // Show demo bots if no featured bots exist
+    showDemoBots.value = featuredBots.value.length === 0 && demoBots.value.length > 0
+  } catch (e) {
+    console.error('Failed to fetch homepage data:', e)
+    // Fetch demo bots as fallback
+    try {
+      const demoData = await api.fetchDemoBots()
+      demoBots.value = demoData.map(normalizeBot)
+      showDemoBots.value = demoBots.value.length > 0
+    } catch (demoError) {
+      console.error('Failed to fetch demo bots:', demoError)
+      // No demo bots available either - page will show empty state
+    }
+  } finally {
+    loading.value = false
   }
-])
+}
+
+fetchData()
 
 useHead({
   title: 'Sarpoy - Solana Puzzle Arena'

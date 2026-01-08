@@ -46,6 +46,7 @@ class Bot(TimeStampedModel):
     message_count = fields.IntField(default=0)
     is_solved = fields.BooleanField(default=False)
     is_hot = fields.BooleanField(default=False)
+    is_free = fields.BooleanField(default=False)
 
     messages: fields.ReverseRelation["Message"]
     solutions: fields.ReverseRelation["BotSolution"]

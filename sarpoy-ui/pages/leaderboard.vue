@@ -3,7 +3,28 @@
     <h1 class="text-3xl font-bold mb-2">Leaderboard</h1>
     <p class="text-slate-400 mb-8">Top solvers and creators on Sarpoy</p>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Loading State -->
+    <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div v-for="i in 2" :key="i" class="card animate-pulse">
+        <div class="h-6 bg-slate-800 rounded w-1/3 mb-4"></div>
+        <div class="space-y-3">
+          <div v-for="j in 5" :key="j" class="h-16 bg-slate-800 rounded"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State (no leaderboard data yet) -->
+    <div v-else-if="topSolvers.length === 0 && topCreators.length === 0" class="text-center py-16">
+      <div class="text-6xl mb-4">🏆</div>
+      <h2 class="text-2xl font-bold mb-2">No leaderboard data yet</h2>
+      <p class="text-slate-400 mb-6">Be the first to solve a puzzle and claim your spot!</p>
+      <NuxtLink to="/bots" class="btn-primary">
+        Explore Puzzles
+      </NuxtLink>
+    </div>
+
+    <!-- Data -->
+    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Top Solvers -->
       <div class="card">
         <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
@@ -62,7 +83,7 @@
     </div>
 
     <!-- Recent Solves -->
-    <div class="card mt-8">
+    <div v-if="recentSolves.length > 0" class="card mt-8">
       <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
         ⚡ Recent Solves
       </h2>
@@ -92,36 +113,47 @@
 </template>
 
 <script setup lang="ts">
-// Top Solvers mock data
-const topSolvers = ref([
-  { address: '7nYhPEvPm4YxS3Rf4kVR8F7YvZ3X9m2', solvedCount: 42, totalWinnings: 15.5 },
-  { address: '8mZiJSwZx5B4Tf5gY9T2a8Wc1D6E7F', solvedCount: 38, totalWinnings: 12.3 },
-  { address: '9oNqKTxAb6C5Ug6hZ0U3B9Xc2E8G4H', solvedCount: 31, totalWinnings: 10.8 },
-  { address: '1pQrS2d8mL7j4nV9t2w6xZ3yB5c7e', solvedCount: 25, totalWinnings: 8.2 },
-  { address: '2qRtU9e5nA6k5oP8s3xV1w9zA4d6f', solvedCount: 22, totalWinnings: 7.5 }
-])
+const api = useApi()
 
-// Top Creators mock data
-const topCreators = ref([
-  { address: '3sTuV0f7pB7l4qR6t2yW8xZ0c5e8g', botCount: 15, totalVolume: 45.2 },
-  { address: '4vUwA1g8qC8i3kR7u3zX9c1f5h7j2l', botCount: 12, totalVolume: 38.9 },
-  { address: '5wVxB2h9dD9j4kS6v2aW4b8x0z4n6p', botCount: 10, totalVolume: 32.1 },
-  { address: '6xWyC3i0eE0kL7mP9s4bT6yA2d8f0h', botCount: 8, totalVolume: 25.6 },
-  { address: '7yYzD4j1fF1nM8qR5t3cV7xA1b9e4i', botCount: 6, totalVolume: 18.3 }
-])
-
-// Recent Solves mock data
-const recentSolves = ref([
-  { id: 1, botName: 'Pattern Recognition', solver: '7nYhPEvPm4YxS3Rf4kVR8F7YvZ3X9m2', prize: 2.5, timeAgo: '2 hours ago' },
-  { id: 2, botName: 'Binary Puzzle', solver: '8mZiJSwZx5B4Tf5gY9T2a8Wc1D6E7F', prize: 1.5, timeAgo: '5 hours ago' },
-  { id: 3, botName: 'Prime Finder', solver: '9oNqKTxAb6C5Ug6hZ0U3B9Xc2E8G4H', prize: 0.8, timeAgo: '1 day ago' },
-  { id: 4, botName: 'Word Cipher', solver: '1pQrS2d8mL7j4nV9t2w6xZ3yB5c7e', prize: 1.2, timeAgo: '2 days ago' },
-  { id: 5, botName: 'Mystery Number', solver: '2qRtU9e5nA6k5oP8s3xV1w9zA4d6f', prize: 0.5, timeAgo: '3 days ago' }
-])
+const topSolvers = ref<any[]>([])
+const topCreators = ref<any[]>([])
+const recentSolves = ref<any[]>([])
+const loading = ref(true)
 
 const formatAddress = (address: string) => {
   return `${address.slice(0, 6)}...${address.slice(-4)}`
 }
+
+const fetchData = async () => {
+  try {
+    const [solvers, creators, recent] = await Promise.all([
+      api.fetchLeaderboard('solvers'),
+      api.fetchLeaderboard('creators'),
+      api.fetchRecentSolves()
+    ])
+
+    topSolvers.value = solvers.map((s: any) => ({
+      address: s.address,
+      solvedCount: s.solved || 0,
+      totalWinnings: s.earnings
+    }))
+
+    topCreators.value = creators.map((c: any) => ({
+      address: c.address,
+      botCount: 0, // API doesn't return this yet
+      totalVolume: c.earnings
+    }))
+
+    recentSolves.value = recent
+  } catch (e) {
+    console.error('Failed to fetch leaderboard data:', e)
+    // Leave arrays empty - user will see empty state
+  } finally {
+    loading.value = false
+  }
+}
+
+fetchData()
 
 useHead({
   title: 'Leaderboard - Sarpoy'
