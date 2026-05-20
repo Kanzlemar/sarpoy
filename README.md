@@ -1,6 +1,14 @@
 # Sarpoy
 
+> **Active development.** Sarpoy is under active development. APIs,
+> schemas, and on-chain layouts may change between releases.
+> Production use at your own risk. Issues and PRs welcome.
+
 Sarpoy is a Solana-native puzzle arena where creators launch challenge bots backed by on-chain prize pools and solvers pay per message to uncover each bot's hidden objective. The project is split into a backend service (`sarpoy-api`) built with FastAPI + TortoiseORM and a modern SPA frontend (`sarpoy-ui`) powered by Nuxt 3, Vue 3, and Tailwind CSS.
+
+- Marketing: <https://sarpoy.cryptuon.com/>
+- Documentation: <https://docs.cryptuon.com/sarpoy/>
+- Source: <https://github.com/cryptuon/sarpoy>
 
 ## Why Sarpoy
 - **On-chain incentives:** Prize pools and payouts move through a Solana program so creators and solvers get cryptographic assurances.
@@ -10,12 +18,12 @@ Sarpoy is a Solana-native puzzle arena where creators launch challenge bots back
 ## Component Overview
 | Component | Path | Responsibilities | Status |
 | --- | --- | --- | --- |
-| `sarpoy-api` | `sarpoy-api/src/sarpoy_api/` | FastAPI service, TortoiseORM models, Solana RPC/program integration, wallet authentication | ✅ Implemented |
-| `sarpoy-ui` | `sarpoy-ui/` | Nuxt 3 SPA, wallet-connect, chat UX, leaderboards, create puzzle | ✅ Scaffolding Complete |
-| Solana Program | `sarpoy-api/programs/sarpoy/` | Escrow deposits, message-fee accounting, reward settlement | ✅ Implemented & Compiles |
+| `sarpoy-api` | `sarpoy-api/src/sarpoy_api/` | FastAPI service, TortoiseORM models, Solana RPC/program integration, wallet authentication | Core routes, auth, and Solana client implemented; services and background workers partial |
+| `sarpoy-ui` | `sarpoy-ui/` | Nuxt 3 SPA, wallet-connect, chat UX, leaderboards, create puzzle | Scaffolding complete |
+| Solana Program | `sarpoy-api/programs/sarpoy/` | Escrow deposits, message-fee accounting, reward settlement | Implemented and compiles |
 
 ## Tech Stack
-- **Backend:** FastAPI, TortoiseORM, SQLite (dev), Pydantic v2, Solana RPC (`solders`, `anchorpy`), uv for package management.
+- **Backend:** FastAPI, TortoiseORM, SQLite (dev), Pydantic v2, Solana RPC (`solders`, `anchorpy`). Dependencies and virtualenv are managed with [`uv`](https://docs.astral.sh/uv/).
 - **Frontend:** Nuxt 3 + Vue 3 + Vite, Tailwind CSS, `@solana/web3.js`, Solana wallet adapters.
 - **On-chain:** Anchor 0.29.0, Solana SDK 1.18.
 
@@ -45,29 +53,29 @@ anchor deploy --provider.cluster devnet
 
 ## Current Features
 
-### ✅ Backend API (`sarpoy-api/`)
+### Backend API (`sarpoy-api/`)
 - **Wallet Authentication:** Nonce-based signature verification with JWT tokens
 - **Bot Management:** Create, list, and fetch bots (sample data + on-chain integration)
 - **Chat Sessions:** Message history with cost tracking
 - **Solana Integration:** `SarpoyClient` class for on-chain program interaction
 - **Database:** SQLite with Aerich migrations (ready for PostgreSQL)
 
-### ✅ Solana Program (`programs/sarpoy/`)
+### Solana Program (`programs/sarpoy/`)
 - **Instructions:**
-  - `initialize_bot` - Create bot PDA + treasury, lock initial pot
-  - `send_message` - Transfer SOL, update message cost
-  - `submit_solution` - Creator verifies, transfers pot to winner
-  - `close_bot` - Refund remaining to creator (if unsolved)
+  - `initialize_bot` — Create bot PDA + treasury, lock initial pot
+  - `send_message` — Transfer SOL, update message cost
+  - `submit_solution` — Creator verifies, transfers pot to winner
+  - `close_bot` — Refund remaining to creator (if unsolved)
 - **Economics:** Configurable base cost and cost multiplier per bot
 - **PDA Accounts:** Bot and treasury accounts with proper seed derivation
 
-### ✅ Frontend UI (`sarpoy-ui/`)
+### Frontend UI (`sarpoy-ui/`)
 - **Pages:**
-  - `/` - Homepage with stats, featured puzzles, how it works
-  - `/bots` - Browse and search puzzles
-  - `/bots/[id]` - Interactive chat interface
-  - `/create` - Create new puzzle with SOL economics
-  - `/leaderboard` - Top solvers and creators
+  - `/` — Homepage with stats, featured puzzles, how it works
+  - `/bots` — Browse and search puzzles
+  - `/bots/[id]` — Interactive chat interface
+  - `/create` — Create new puzzle with SOL economics
+  - `/leaderboard` — Top solvers and creators
 - **Components:** WalletConnectButton, Chat interface, Bot cards
 - **Composables:** `useSolana()` for wallet ops, `useApi()` for backend
 
@@ -105,7 +113,13 @@ sarpoy/
 - [ ] Phase 2: Add analytics and monitoring
 
 ## Documentation
-- `docs/architecture.md` – Component breakdown and data flows
-- `docs/sarpoy-api.md` – Backend stack and API reference
-- `docs/sarpoy-ui.md` – UX flows and state management
-- `docs/roadmap.md` – Phased delivery plan
+Full docs live at <https://docs.cryptuon.com/sarpoy/>. Source markdown is in this repo:
+
+- `docs/architecture.md` — Component breakdown and data flows
+- `docs/sarpoy-api.md` — Backend stack and API reference
+- `docs/sarpoy-ui.md` — UX flows and state management
+- `docs/roadmap.md` — Phased delivery plan
+
+## Contributing
+
+This is an early-stage, actively-developed project. Bug reports, design feedback, and PRs are all welcome via the [issue tracker](https://github.com/cryptuon/sarpoy/issues).

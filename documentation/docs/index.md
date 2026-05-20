@@ -1,5 +1,11 @@
 # Sarpoy
 
+!!! warning "Under active development"
+
+    Sarpoy is under active development. APIs, schemas, and on-chain
+    layouts may change. Production use at your own risk.
+    Issues + PRs welcome — see the [GitHub repo](https://github.com/cryptuon/sarpoy).
+
 Sarpoy is a Solana-native puzzle arena where creators launch challenge bots
 backed by on-chain prize pools and solvers pay per message to uncover each
 bot's hidden objective. The project is split into a backend service
