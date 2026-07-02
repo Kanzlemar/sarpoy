@@ -1,8 +1,10 @@
 site_name: Sarpoy
 site_url: https://docs.cryptuon.com/sarpoy/
 site_description: Solana-native puzzle arena where creators launch challenge bots backed by on-chain prize pools.
+site_author: Cryptuon Research
 repo_url: https://github.com/cryptuon/sarpoy
 edit_uri: edit/main/documentation/docs/
+copyright: © 2026 Cryptuon Research
 
 docs_dir: docs
 site_dir: site
@@ -52,6 +54,13 @@ markdown_extensions:
 
 plugins:
   - search
+
+extra:
+  homepage: https://sarpoy.cryptuon.com/
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/cryptuon/sarpoy
+      name: Sarpoy on GitHub
 
 nav:
   - Home: index.md

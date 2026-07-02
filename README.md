@@ -1,5 +1,7 @@
 # Sarpoy
 
+**[🌐 Site](https://sarpoy.cryptuon.com/) · [📚 Docs](https://docs.cryptuon.com/sarpoy/) · [🔬 Cryptuon Research](https://github.com/cryptuon)**
+
 > **Active development.** Sarpoy is under active development. APIs,
 > schemas, and on-chain layouts may change between releases.
 > Production use at your own risk. Issues and PRs welcome.
@@ -123,3 +125,13 @@ Full docs live at <https://docs.cryptuon.com/sarpoy/>. Source markdown is in thi
 ## Contributing
 
 This is an early-stage, actively-developed project. Bug reports, design feedback, and PRs are all welcome via the [issue tracker](https://github.com/cryptuon/sarpoy/issues).
+
+---
+
+## Part of Cryptuon Research
+
+`sarpoy` is one of [20 open-source blockchain-infrastructure projects](https://www.cryptuon.com/projects) from **[Cryptuon Research](https://www.cryptuon.com)** — blockchain theory, shipped as protocols.
+
+**Related projects:** [Mentat](https://mentat.cryptuon.com/) · [Njord](https://njord.cryptuon.com/) · [SolanaLM](https://solanalm.cryptuon.com/)
+
+Docs: [docs.cryptuon.com/sarpoy](https://docs.cryptuon.com/sarpoy/) · Contact: [contact@cryptuon.com](mailto:contact@cryptuon.com)
