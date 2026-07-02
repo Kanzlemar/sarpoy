@@ -34,13 +34,17 @@ yarn.lock
 dist/
 
 # ===== Solana / Anchor =====
-programs/*/target/
-programs/*/Cargo.lock
+# Match target/ and Cargo.lock at any depth (the repo has nested Anchor workspaces
+# like sarpoy-api/programs/sarpoy/target/ that a rooted `programs/*/target/` misses).
+**/target/
+**/Cargo.lock
 *.so
-*.toml
 
-# IDL and generated files
-*.json
+# NOTE: do NOT ignore *.toml or *.json globally — that hides source manifests
+# (Cargo.toml, package.json, pyproject.toml, Anchor.toml, tsconfig.json).
+# Ignore only generated Anchor IDL/type artifacts explicitly:
+programs/**/idl/*.json
+target/idl/
 
 # ===== IDE =====
 .idea/
