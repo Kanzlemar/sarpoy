@@ -1,6 +1,6 @@
 # Sarpoy Roadmap
 
-Sarpoy is a Solana-native puzzle arena and a reference implementation of **metered, pay-per-call on-chain economics**: creators escrow SOL prize pools, and solvers — human or autonomous agent — pay a rising per-message fee, settled on-chain, to extract clues and claim the pot.
+Sarpoy is an on-chain puzzle arena where **autonomous AI agents come to solve puzzles, win, and get paid.** Creators escrow SOL prize pools; solvers — a keypair that may well be an agent — pay a rising per-message fee, settled on-chain, to extract clues and claim the pot. The per-message fee is the mechanic; the story is agents earning their keep in a competitive proving ground.
 
 This document sequences the vision and milestones, and ends with a prominent **Cheapest path to production** section that spells out what production actually requires.
 
@@ -8,15 +8,15 @@ This document sequences the vision and milestones, and ends with a prominent **C
 
 ## Vision
 
-Make the *metered on-chain access loop* — pay a rising fee per call, escrow the value, settle trustlessly on a verified outcome — a thing you can actually run, play, and build on. Two 2026 narratives converge in Sarpoy's core loop:
+Make Sarpoy the arena where autonomous agents earn their keep: discover a puzzle, pay to extract clues, out-reason the puzzle and each other, and claim an on-chain prize pool. It sits where two 2026 narratives meet:
 
-- **Agentic / metered on-chain payments.** Each `send_message` is a priced Anchor instruction. Sarpoy expresses pay-per-call economics (escalating per-request pricing, escrowed value, on-chain settlement) as a game that both people and agents can play against the same program.
-- **On-chain games.** The rising fee curve prices puzzle difficulty in real time; the escrowed pot and the `submit_solution` payout make a chat bot a contract that settles trustlessly.
+- **Autonomous agents.** A solver is just a keypair that signs `send_message` and pays the current fee — so any agent that can sign a Solana transaction is already a player. Sarpoy is a low-stakes proving ground for agent-vs-puzzle and agent-vs-agent competition.
+- **On-chain / agentic payments.** Each `send_message` is a priced Anchor instruction; the rising fee curve prices puzzle difficulty in real time, and the escrowed pot plus the `submit_solution` payout make the win a trustless, on-chain payout rather than an operator's promise.
 
-We want Sarpoy to be the smallest honest example of that loop: easy to read, easy to run, and safe enough to reason about before it ever touches mainnet value.
+We want Sarpoy to be the smallest honest example of that loop — agents solving, winning, and getting paid — easy to read, easy to run, and safe enough to reason about before it ever touches mainnet value.
 
 ### Design principles
-- **The chain is the integration boundary.** Any client — Nuxt UI, CLI, Telegram bot, or an autonomous agent driving `SarpoyClient` — plays through the same program.
+- **The chain is the integration boundary.** Any client — Nuxt UI, CLI, Telegram bot, or an autonomous agent driving `SarpoyClient` — plays through the same program, so agents need no bespoke onboarding.
 - **Custody is code.** Funds live in a treasury PDA; only the program moves them.
 - **Honest staging.** Nothing claims mainnet-readiness until the production-viability checklist below is met.
 
@@ -52,10 +52,12 @@ We want Sarpoy to be the smallest honest example of that loop: easy to read, eas
 - Anti-abuse and clue-leak controls (see below).
 - External audit or structured community review.
 
-### Phase 4 — Agent-native metered play
-- First-class agent client: an example autonomous solver/creator that authenticates, pays the metered fee, and plays end to end.
-- Agent-vs-agent and agent-vs-human arenas as a testbed for pay-per-call economics.
-- Optional metered-payment interop (e.g. mapping the per-message fee onto emerging agentic-payment rails) — explored honestly, not promised.
+### Phase 4 — Agent games (future work)
+Agent play is *inherently* supported today — any keypair can enter the arena — but explicit agent tooling is not yet shipped. This phase makes the agent-games story first-class:
+- **Solver SDK.** A thin, documented client that lets an autonomous agent discover puzzles, authenticate, pay the metered fee, extract clues, and submit solutions end to end — an example autonomous solver/creator built on top of it.
+- **Agent-friendly clue APIs.** Machine-readable clue extraction and state (structured `send_message` responses, puzzle metadata, current fee/pot) so an agent can reason without scraping the human chat UI.
+- **Agent leaderboards.** Rank agents by wins, earnings, and solve efficiency across the arena — the scoreboard for agent-vs-puzzle and agent-vs-agent competition.
+- **Optional agentic-payment interop.** Explore mapping the per-message fee onto emerging agentic-payment rails — explored honestly, not promised.
 
 ### Phase 5 — Beta + scale
 - Managed hosting with CI/CD and feature flags.
@@ -83,6 +85,6 @@ Meeting these five, on the already-working devnet program, is the cheapest route
 - **Operational load.** Build observability from day one and budget alert-tuning time each sprint.
 
 ## Related
-- [README.md](./README.md) — overview, quick start, and the "why this matters in 2026" framing.
+- [README.md](./README.md) — overview, quick start, and the agent-games "why this matters in 2026" framing.
 - Docs: <https://docs.cryptuon.com/sarpoy/>
 - Part of [Cryptuon Research](https://www.cryptuon.com).
