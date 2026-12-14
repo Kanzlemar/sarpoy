@@ -24,6 +24,12 @@ If you have a fix or workaround, mention it — even partial information helps.
 
 Smaller, well-described PRs are merged faster than large multi-purpose ones.
 
+## Project-specific notes
+
+- The package manifests are not committed yet (#2), so most components cannot be installed from a clean checkout. Fixing that is the first priority.
+- Run the commands in [`AGENTS.md`](AGENTS.md) before opening a PR; CI runs the same ones.
+- Use a local validator or your own devnet keys. Never commit keypairs or `.env` files, and never deploy the program to mainnet.
+
 ## Code style
 
 - Match the existing style in the file you're editing.
@@ -57,7 +63,7 @@ Smaller, well-described PRs are merged faster than large multi-purpose ones.
 
 ## Questions
 
-Open an issue tagged `question` if you're unsure about:
+Ask in [Q&A discussions](https://github.com/cryptuon/sarpoy/discussions/categories/q-a) if you're unsure about:
 
 - Whether a contribution is in scope
 - How to set up the development environment
@@ -65,3 +71,11 @@ Open an issue tagged `question` if you're unsure about:
 - Whether a feature is planned
 
 Reaching the maintainer privately: **contact@cryptuon.com**.
+
+## Pick an issue
+
+- All open work is on the public roadmap board: https://github.com/orgs/cryptuon/projects/1
+- Labels: [`good first issue`](https://github.com/cryptuon/sarpoy/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) marks small, self-contained items; [`help wanted`](https://github.com/cryptuon/sarpoy/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) marks work the maintainers would welcome; [`agent-ready`](https://github.com/cryptuon/sarpoy/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) marks issues that name the files involved and have "Done when" criteria, suitable for a coding agent.
+- Comment on an issue to claim it before you start, keep each PR to one issue, and link it with `Fixes #N`.
+- [`AGENTS.md`](AGENTS.md) lists the build, test and lint commands (the same ones CI runs) and the project layout.
+- Org-wide guidelines: https://github.com/cryptuon/.github/blob/main/CONTRIBUTING.md and the [code of conduct](https://github.com/cryptuon/.github/blob/main/CODE_OF_CONDUCT.md).
