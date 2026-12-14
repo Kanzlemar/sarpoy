@@ -10,10 +10,10 @@ permissions:
 
 jobs:
   python-checks:
-    # The package manifests (pyproject.toml, Cargo.toml, package.json) are not in
-    # the repository yet (see the open "Commit the missing package manifests"
-    # issue), so dependencies cannot be installed and nothing can be built or
-    # tested. Until then CI only catches syntax errors and undefined names.
+    # The package manifests (pyproject.toml, Cargo.toml, package.json) are not
+    # in the repository yet (#2), so dependencies cannot be installed and
+    # nothing can be built or tested. Until then CI only catches syntax errors
+    # and undefined names.
     name: Python syntax and undefined names
     runs-on: ubuntu-latest
     steps:
