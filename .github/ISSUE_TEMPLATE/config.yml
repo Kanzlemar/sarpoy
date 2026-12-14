@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://github.com/cryptuon/sarpoy/discussions/categories/q-a
+    about: Ask how to run the API, UI or program, or how a puzzle works.
+  - name: Report a security vulnerability
+    url: https://github.com/cryptuon/sarpoy/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.

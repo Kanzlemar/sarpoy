@@ -138,6 +138,15 @@ Full docs live at <https://docs.cryptuon.com/sarpoy/>. Source markdown is in thi
 
 This is an early-stage, actively-developed project. Bug reports, design feedback, and PRs are all welcome via the [issue tracker](https://github.com/cryptuon/sarpoy/issues).
 
+## Contributors
+
+Thanks to everyone who has contributed. Pick an issue labelled [`good first issue`](https://github.com/cryptuon/sarpoy/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+or browse the [roadmap board](https://github.com/orgs/cryptuon/projects/1) to join them.
+
+[![Contributors](https://contrib.rocks/image?repo=cryptuon/sarpoy)](https://github.com/cryptuon/sarpoy/graphs/contributors)
+
+See the [org-wide contributors wall](https://github.com/cryptuon/.github/blob/main/CONTRIBUTORS.md).
+
 ---
 
 ## Part of Cryptuon Research
