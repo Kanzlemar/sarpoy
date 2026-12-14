@@ -20,7 +20,7 @@ class ChatSession(CamelModel):
 class SendMessageRequest(CamelModel):
     """Request to send a message to a bot."""
     content: str
-    transaction_signature: Optional[str] = None
+    transaction_signature: str | None = None
 
 
 class SubmitSolutionRequest(CamelModel):
