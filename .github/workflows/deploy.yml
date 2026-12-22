@@ -13,7 +13,7 @@ jobs:
     
     steps:
       - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: true  # Fetch Hugo themes (true OR recursive)
@@ -24,7 +24,7 @@ jobs:
   
       - name: Deploy App to CapRover (Production)
         if: github.ref == 'refs/heads/prod'
-        uses: caprover/deploy-from-github@59fb5b3d38ceac1603895b302794b54ca9d20396 # v1.0.1
+        uses: caprover/deploy-from-github@058a3e0d8fb21bfc0ce207b79b1fc757d765a009 # v2.0.0
         with:
             server: '${{ secrets.CAPROVER_SERVER_PROD }}'
             app: '${{ secrets.APP_NAME_PROD }}'
@@ -32,7 +32,7 @@ jobs:
 
       - name: Deploy App to CapRover (Development)
         if: github.ref == 'refs/heads/dev'
-        uses: caprover/deploy-from-github@59fb5b3d38ceac1603895b302794b54ca9d20396 # v1.0.1
+        uses: caprover/deploy-from-github@058a3e0d8fb21bfc0ce207b79b1fc757d765a009 # v2.0.0
         with:
             server: '${{ secrets.CAPROVER_SERVER_DEV }}'
             app: '${{ secrets.APP_NAME_DEV }}'
